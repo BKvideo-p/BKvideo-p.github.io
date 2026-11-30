@@ -274,6 +274,18 @@ header.stuck{background:rgba(5,12,20,.82);backdrop-filter:blur(16px);border-bott
 @media (max-width:600px){.ch-v .contrib{gap:3px}.ch-v .contrib em{display:none}.ch-v .contrib span{font-size:10px;padding:2px 6px}}
 .pj .contrib{margin-top:14px}.pj .contrib span{font-size:12.5px;padding:4px 11px}
 
+.cover{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:16% 14px 13%;color:#fff}
+.cover.ig{background:radial-gradient(80% 60% at 20% 100%,rgba(253,186,76,.55),transparent 60%),radial-gradient(70% 60% at 90% 0%,rgba(131,58,180,.75),transparent 65%),linear-gradient(150deg,#C13584,#5B2A86 60%,#1B1640)}
+.cover.nv{background:radial-gradient(70% 60% at 85% 10%,rgba(3,199,90,.55),transparent 65%),linear-gradient(150deg,#0B6B3A,#06331E 65%,#04140C)}
+.cv-p{font-size:11px;font-weight:800;letter-spacing:.22em;opacity:.9}
+.cv-t{display:none}
+.cv-h{font-size:13.5px;font-weight:700;padding:6px 14px;border-radius:100px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35)}
+.pj-media .cover{padding:12% 20px 10%}
+.pj-media .cv-p{font-size:13px}
+.pj-media .cv-h{font-size:15px;padding:8px 18px}
+.pj-media .play,.gx-t .ico,.pj-fmt{z-index:2}
+.gx-t.r-v .cover{padding:30% 10px 22%}
+
 /* ARCHIVE */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:34px}
 .filters button{min-height:42px;padding:9px 18px;border-radius:100px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--muted);transition:all .3s var(--ease)}
@@ -338,6 +350,7 @@ footer a{color:var(--accent);font-weight:800;letter-spacing:.16em;font-size:11.5
 .vslot iframe,.vslot video{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vslot img{width:100%;height:auto}
 .vslot.img{aspect-ratio:auto;max-height:none}
+.ig-out{text-align:center;margin-top:12px;font-size:13.5px}.ig-out a{color:var(--accent);font-weight:700}
 .vslot.ig{aspect-ratio:auto;width:min(100%,420px);height:min(78vh,760px);max-height:none;background:#fff}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:8px}
 .vslot.img .empty{position:static;padding:80px 20px}
@@ -644,6 +657,7 @@ const PROJECTS = [
 const KINDS = [['yt','유튜브'],['short','숏폼'],['product','제품 영상'],['idol','케이팝']];
 const ARCHIVE = [
   {kind:'yt', client:'개인 채널', year:'', name:'유니버셜 스튜디오 재팬', note:'YouTube', ratio:'r-w', yt:'UC1hLtF0qYw'},
+  {kind:'yt', client:'개인 채널', year:'', name:'상해 브이로그', note:'YouTube', ratio:'r-w', yt:'6_onsFIDmIg'},
   {kind:'yt', client:'개인 채널', year:'', name:'오사카 브이로그', note:'YouTube', ratio:'r-w', yt:'TpDlXYuwnf4'},
   {kind:'yt', client:'개인 채널', year:'', name:'교토 브이로그', note:'YouTube', ratio:'r-w', yt:'8p3F3sB80yI'},
   {kind:'yt', client:'피아노모아', year:'', name:'세상에 이런일이 출연 비하인드', note:'YouTube', ratio:'r-w', yt:'Cy6HOdWqlsY'},
@@ -674,6 +688,9 @@ const igPath = x => String(x||'').replace(/[^\w\/-]/g,'');
 const thumb = (o, alt) => o.yt ? `<img src="https://i.ytimg.com/vi/${cleanId(o.yt)}/${o.ratio==='r-v'?'oardefault':'hqdefault'}.jpg" alt="${esc(alt)}" loading="lazy" onerror="if(this.src.includes('oardefault')){this.src=this.src.replace('oardefault','hqdefault')}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='grid'}">` : img(o.folder||'images/thumb', alt);
 const CONTRIB = o => o.contrib ? o.contrib : o.link ? null : o.ig ? ['촬영','편집'] : (o.yt || o.video) ? ['기획','촬영','편집'] : null;
 const chips = c => c ? `<div class="contrib"><em>기여도</em>${c.map(x=>`<span>${esc(x)}</span>`).join('')}</div>` : '';
+const COVER = { ig:['INSTAGRAM','ig'], link:['NAVER SHOPPING LIVE','nv'] };
+const cover = (o, title) => { const c = o.ig ? COVER.ig : o.link ? COVER.link : null; if(!c) return '';
+  return `<span class="cover ${c[1]}"><span class="cv-p">${c[0]}</span><span class="cv-t">${esc(title)}</span><span class="cv-h">클릭해서 영상을 봐주세요</span></span>`; };
 const slotTxt = o => o.yt ? 'YOUTUBE' : o.ig ? 'INSTAGRAM' : o.link ? 'SHOPPING LIVE' : 'THUMBNAIL';
 const img = (f, alt) => `<img src="${esc(f)}/thumb.jpg" alt="${esc(alt)}" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='grid'">`;
 
@@ -736,7 +753,7 @@ document.querySelectorAll('#chVids .ch-v').forEach((el,i)=>{
 /* 프로젝트 */
 $('proj').innerHTML = PROJECTS.map((p,i)=>`
   <article class="pj rv">
-    <button type="button" class="pj-media" data-i="${i}" aria-label="${esc(p.title)} 영상 보기">${p.videos[0].yt ? thumb(p.videos[0],p.title) : img(p.folder,p.title)}<span class="slot">${slotTxt(p.videos[0])}<b>${p.videos[0].yt ? 'YouTube 썸네일' : esc(p.folder)+'/thumb.jpg'}</b></span>
+    <button type="button" class="pj-media" data-i="${i}" aria-label="${esc(p.title)} 영상 보기">${p.videos[0].yt ? thumb(p.videos[0],p.title) : cover(p.videos[0], p.videos[0].title)}<span class="slot">${slotTxt(p.videos[0])}<b>${p.videos[0].yt ? 'YouTube 썸네일' : esc(p.folder)+'/thumb.jpg'}</b></span>
       <span class="pj-fmt">${esc(p.fmt)}${p.videos.length>1?` · 영상 ${p.videos.length}개`:''}</span><span class="play">${play}</span></button>
     <div>
       <p class="pj-no">${esc(p.no)}</p>
@@ -754,7 +771,7 @@ function drawArc(){
   $('filters').innerHTML = KINDS.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===kind}">${n}<span>${ARCHIVE.filter(w=>w.kind===k).length}</span></button>`).join('');
   $('masonry').innerHTML = ARCHIVE.map((w,i)=>({w,i})).filter(({w})=>kind==='all'||w.kind===kind).map(({w,i},n)=>`
     <button type="button" class="gx" data-a="${i}" style="animation-delay:${Math.min(n,8)*40}ms">
-      <div class="gx-t ${esc(w.ratio)}">${thumb(w,w.name)}<p class="slot">${slotTxt(w)}${w.yt||w.ig ? '' : `<b>${esc(w.folder)}/thumb.jpg</b>`}</p><span class="ico">${w.img?zoom:play}</span></div>
+      <div class="gx-t ${esc(w.ratio)}">${w.yt ? thumb(w,w.name) : cover(w, w.name)}<p class="slot">${slotTxt(w)}${w.yt||w.ig ? '' : `<b>${esc(w.folder)}/thumb.jpg</b>`}</p><span class="ico">${w.img?zoom:play}</span></div>
       <div class="gx-c"><p class="gx-m">${esc(w.client)}${w.year?`<span>${esc(w.year)}</span>`:''}</p><p class="gx-n">${esc(w.name)}</p><p class="gx-d">${esc(w.note)}</p>${chips(CONTRIB(w))}</div>
     </button>`).join('');
 }
@@ -784,7 +801,7 @@ function render(){
   let h;
   if(p.img) h = `<div class="vslot img"><img src="${esc(p.folder)}/01.jpg" alt="${esc(p.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="empty" style="display:none"><p class="n">IMAGE</p><p class="f">${esc(p.folder)}/01.jpg</p><p class="d">이 경로에 이미지를 저장하면 표시됩니다</p></div></div>`;
   else if(p.link) h = `<div class="vslot"><div class="empty"><p class="n">LINK</p><p class="f">${esc(p.title)}</p><a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.label||'바로가기')} →</a></div></div>`;
-  else if(p.ig && !framed) h = `<div class="vslot ig"><iframe src="https://www.instagram.com/${igPath(p.ig)}/embed/" title="${esc(p.title)}" allowfullscreen loading="lazy"></iframe></div>`;
+  else if(p.ig && !framed) h = `<div class="vslot ig"><iframe src="https://www.instagram.com/p/${igPath(p.ig).split('/').pop()}/embed/" title="${esc(p.title)}" allowfullscreen loading="lazy"></iframe></div><p class="ig-out"><a href="https://www.instagram.com/${igPath(p.ig)}/" target="_blank" rel="noopener">영상이 보이지 않으면 Instagram에서 보기 ↗</a></p>`;
   else if(p.ig) h = `<div class="vslot v"><div class="empty"><p class="n">INSTAGRAM</p><p class="f">미리보기 화면에서는 재생되지 않아요</p><a href="https://www.instagram.com/${igPath(p.ig)}/" target="_blank" rel="noopener">Instagram에서 보기 →</a></div></div>`;
   else if(id && !framed) h = `<div class="vslot${v}"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" title="${esc(p.title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
   else if(id) h = `<div class="vslot${v}"><div class="empty"><p class="n">YOUTUBE</p><p class="f">미리보기 화면에서는 재생되지 않아요</p><a href="https://youtu.be/${id}" target="_blank" rel="noopener">YouTube에서 보기 →</a></div></div>`;
